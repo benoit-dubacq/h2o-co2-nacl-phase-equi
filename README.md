@@ -26,15 +26,16 @@ npm install
 npm run dev
 
 ## Project structure
-
+```
 h2o-co2-nacl-phase-equi/
 ├── index.html          # Page markup and explanatory text
 ├── src/
 │   ├── main.ts         # UI, charting (Chart.js), CSV export
 │   ├── fluidmin.ts     # Core model and thermodynamic functions
-│   └── style.css       # Stylish styling
-├── llms.txt            # Brief machine-readable summary
+│   └── style.css       # Styling
+├── llms.txt            # Machine-readable summary for AI agents
 └── README.md
+```
 
 ## Sources and range of application (tl;dr)
 
