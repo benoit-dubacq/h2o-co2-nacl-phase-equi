@@ -21,8 +21,11 @@ Open the live page: https://benoit-dubacq.github.io/h2o-co2-nacl-phase-equi/
 ## Running locally
 
 git clone https://github.com/benoit-dubacq/h2o-co2-nacl-phase-equi.git
+
 cd h2o-co2-nacl-phase-equi
+
 npm install
+
 npm run dev
 
 ## Project structure
