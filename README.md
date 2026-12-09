@@ -12,7 +12,7 @@ This web app is a port of a Fortran90 program with a web interface (2015-2025, R
 
 ## Usage
 
-Open the live page: https://<you>.github.io/h2o-co2-nacl-phase-equi/
+Open the live page: https://benoit-dubacq.github.io/h2o-co2-nacl-phase-equi/
 
 1. Choose whether pressure, temperature or salinity varies, and its range, plus fixed values for the other two variables.
 2. Choose the number of calculation points (up to 20) and press RUN.
@@ -20,7 +20,7 @@ Open the live page: https://<you>.github.io/h2o-co2-nacl-phase-equi/
 
 ## Running locally
 
-git clone https://github.com/<you>/h2o-co2-nacl-phase-equi.git
+git clone https://github.com/benoit-dubacq/h2o-co2-nacl-phase-equi.git
 cd h2o-co2-nacl-phase-equi
 npm install
 npm run dev
