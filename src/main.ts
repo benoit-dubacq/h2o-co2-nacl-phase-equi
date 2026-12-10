@@ -14,7 +14,7 @@ const errorBarsPlugin = {
     ctx.save();
     ctx.strokeStyle = "rgba(0,0,0,0.7)";
     ctx.lineWidth = 1;
-    pts.forEach((pt, i) => {
+    pts.forEach((_, i) => {
       const d = data[i];
       if (!d || !d.err) return;
       const x = xScale.getPixelForValue(d.x);
@@ -49,6 +49,7 @@ app.innerHTML = `
 		<li> Viscosity of water and carbon dioxide</li>
 		<li> Density of water and carbon dioxide</li>
 		<li> Water content of gas phase</li>
+		<li> H<sub>2</sub>O and CO<sub>2</sub> activity</li>
 	</ul>
 	</td>
 	<td class="half">
@@ -75,8 +76,6 @@ app.innerHTML = `
   <p>
   <button id="run">RUN &#x25B6; </button>
   </p>
-  <!--<p id="timing"></p>-->
-
   <canvas id="chart" width="800" height="400" hidden></canvas>
   <label id="plotlabel" hidden>Plot: <select id="col"></select></label>
   
@@ -262,14 +261,7 @@ plotCols.forEach((n) => {
 });
 const varName: Record<string, string> = { "1": "pressure", "2": "temperature", "3": "salinity" };
 
-const varLabel: Record<string, [string, string]> = {
-  "1": ["temperature", "salinity"],
-  "2": ["pressure", "salinity"],
-  "3": ["pressure", "temperature"],
-};
 const unitOf: Record<string, string> = { "1": "MPa", "2": "°C", "3": "mol/kg H2O" };
-const fixedUnit = (label: string) =>
-  label === "temperature" ? "°C" : label === "pressure" ? "MPa" : "mol/kg H2O";
 
 const tcSel = document.querySelector<HTMLSelectElement>("#tc")!;
 
@@ -344,16 +336,15 @@ document.querySelector("#run")!.addEventListener("click", () => {
     const nc = Math.min(20, Math.max(2, Math.round(num("#nc"))));
     const vin = clampEl("#vin"), vout = clampEl("#vout"), a1 = clampEl("#a1"), a2 = clampEl("#a2");
 
-    const t0 = performance.now();
     const res = runFluid(vin, vout, a1, a2, nc, tc);
-    const ms = Math.round(performance.now() - t0);
+    const onePhaseDetected = res.some((r) => Number.isNaN(r[3]));
 
     if (!res.length) return;
 
     lastRes = res;
     lastCi = tc - 1;
-    document.querySelector("#chart")!.hidden = false;
-    document.querySelector("#plotlabel")!.hidden = false;
+    document.querySelector<HTMLElement>("#chart")!.hidden = false;
+    document.querySelector<HTMLElement>("#plotlabel")!.hidden = false;
     drawChart();
 
     const shown = 13;
@@ -383,6 +374,9 @@ document.querySelector("#run")!.addEventListener("click", () => {
     title.hidden = false;
     title.textContent =
       `Carried out ${nc} calculations with varying ${varName[tc]} from ${vin} ${unitOf[tc]} to ${vout} ${unitOf[tc]}.`;
+    if (onePhaseDetected) {
+    title.textContent += " Points missing above? The one-phase domain has probably been reached, implying complete miscibility of H2O and CO2 in these conditions. See NaN below (Not A Number).";
+    }
     const dl = document.querySelector<HTMLParagraphElement>("#dl")!;
     dl.hidden = false;
     dl.onclick = () => {

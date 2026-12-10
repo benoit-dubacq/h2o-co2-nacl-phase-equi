@@ -9,6 +9,8 @@
 }
 @media (max-width: 800px) {
   .half { width: 100%; }
+  tr {display: block; }
+  td {display: inline-block; word-break: break-all; }
 }
 body
 {
@@ -25,7 +27,6 @@ input[type="number"], select {
   border-radius: 6px;
   background: white;
 }
-
 #run { display: block; margin-left: auto; }
 sub
 {
@@ -345,6 +346,11 @@ margin:auto;
 .fig td
 {
 padding: 5px;
+}
+.fig table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .wip
 {
