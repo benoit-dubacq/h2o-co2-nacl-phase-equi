@@ -14,7 +14,7 @@ const errorBarsPlugin = {
     ctx.save();
     ctx.strokeStyle = "rgba(0,0,0,0.7)";
     ctx.lineWidth = 1;
-    pts.forEach((pt, i) => {
+    pts.forEach((_, i) => {
       const d = data[i];
       if (!d || !d.err) return;
       const x = xScale.getPixelForValue(d.x);
