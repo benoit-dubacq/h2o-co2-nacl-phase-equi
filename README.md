@@ -10,6 +10,8 @@ The model originates from Dubacq et al. (2013), Geochimica et Cosmochimica Acta 
 
 This web app is a port of a Fortran90 program with a web interface (2015-2025, RIP). See llms.txt for a machine-readable summary of this project.
 
+[![DOI](https://zenodo.org/badge/github/1489919217.svg)](https://doi.org/10.5281/zenodo.25059177)
+
 ## Usage
 
 Open the live page: https://benoit-dubacq.github.io/h2o-co2-nacl-phase-equi/
