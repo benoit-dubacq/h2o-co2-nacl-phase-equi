@@ -102,8 +102,8 @@ Feel free to <a href="https://www.isterre.fr/annuaire/pages-web-du-personnel/ben
 <div class='borderedbox'>
 <p> This model originates from <a href="https://doi.org/10.1016/j.gca.2013.02.008">Dubacq et al. (2013)</a> and may be cited as:</p>
  <p style="font-family:Arial,Helvetica,sans-serif;">
-<b> Dubacq, B.; Bickle, M. J.; Evans, K. A. (2013) An activity model for phase equilibria in the H<sub>2</sub>O-CO<sub>2</sub>-NaCl system. <i>Geochimica et Cosmochimica Acta</i> 110, 229 - 252.
- <br>doi: 10.1016/j.gca.2013.02.008
+<b> Dubacq, B.; Bickle, M. J.; Evans, K. A. (2013) An activity model for phase equilibria in the H<sub>2</sub>O-CO<sub>2</sub>-NaCl system. <i>Geochimica et Cosmochimica Acta</i> 110, 229 - 252. doi: <a href="https://doi.org/10.1016/j.gca.2013.02.008">10.1016/j.gca.2013.02.008</a>
+ <br>If your work uses this software, please cite it also: <a href="https://doi.org/10.5281/zenodo.25059177"><img src="https://zenodo.org/badge/github/1489919217.svg" alt="DOI"></a>
  </b></p>
 </div>
 
