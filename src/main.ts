@@ -14,7 +14,7 @@ const errorBarsPlugin = {
     ctx.save();
     ctx.strokeStyle = "rgba(0,0,0,0.7)";
     ctx.lineWidth = 1;
-    pts.forEach((_, i) => {
+    pts.forEach((pt, i) => {
       const d = data[i];
       if (!d || !d.err) return;
       const x = xScale.getPixelForValue(d.x);
@@ -336,6 +336,7 @@ document.querySelector("#run")!.addEventListener("click", () => {
     const nc = Math.min(20, Math.max(2, Math.round(num("#nc"))));
     const vin = clampEl("#vin"), vout = clampEl("#vout"), a1 = clampEl("#a1"), a2 = clampEl("#a2");
 
+
     const res = runFluid(vin, vout, a1, a2, nc, tc);
     const onePhaseDetected = res.some((r) => Number.isNaN(r[3]));
 
@@ -343,8 +344,10 @@ document.querySelector("#run")!.addEventListener("click", () => {
 
     lastRes = res;
     lastCi = tc - 1;
+
     document.querySelector<HTMLElement>("#chart")!.hidden = false;
     document.querySelector<HTMLElement>("#plotlabel")!.hidden = false;
+
     drawChart();
 
     const shown = 13;
@@ -374,6 +377,7 @@ document.querySelector("#run")!.addEventListener("click", () => {
     title.hidden = false;
     title.textContent =
       `Carried out ${nc} calculations with varying ${varName[tc]} from ${vin} ${unitOf[tc]} to ${vout} ${unitOf[tc]}.`;
+
     if (onePhaseDetected) {
     title.textContent += " Points missing above? The one-phase domain has probably been reached, implying complete miscibility of H2O and CO2 in these conditions. See NaN below (Not A Number).";
     }
