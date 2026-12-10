@@ -30,20 +30,19 @@ npm run dev
 
 ## Project structure
 ```
->>>>>>> 9ff3dbe63e10ae554698a1c476668499d0bc0e2b
+
 h2o-co2-nacl-phase-equi/
 ├── index.html          # Page markup and explanatory text
 ├── src/
 │   ├── main.ts         # UI, charting (Chart.js), CSV export
 │   ├── fluidmin.ts     # Core model and thermodynamic functions
-<<<<<<< HEAD
 │   └── style.css       # Stylish styling
-├── llms.txt            # Brief machine-readable summary
+├── llms.txt            # Brief machine-readable summary for AI agents
+├── codemeta.json       # Generated with https://codemeta.github.io
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
 └── README.md
-=======
-│   └── style.css       # Styling
-├── llms.txt            # Machine-readable summary for AI agents
-└── README.md
+
 ```
 
 ## Sources and range of application (tl;dr)
