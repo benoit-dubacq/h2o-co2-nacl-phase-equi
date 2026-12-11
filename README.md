@@ -41,6 +41,7 @@ h2o-co2-nacl-phase-equi/
 │   └── style.css       # Stylish styling
 ├── llms.txt            # Brief machine-readable summary for AI agents
 ├── codemeta.json       # Generated with https://codemeta.github.io
+├── AUTHORS.md
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
 └── README.md

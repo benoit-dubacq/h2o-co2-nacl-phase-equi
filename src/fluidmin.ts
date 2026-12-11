@@ -1,20 +1,19 @@
-// FluidMin: TypeScript port of the Julia package (FluidMin.jl + submodules).
-// All arrays are 0-based; Julia's 1-based indices were shifted accordingly.
-// Usage: import { runFluid } from './fluidmin'; const results = runFluid(30, 300, 30, 0.1, 10, 1);
+// FluidMin: TypeScript port of the original Fortran90 program.
 
 // ============================ NumRepOptim ============================
 
 const R_NRO = 8.314462e-3; // Gas constant in kJ/(mol·K)
 
+// Calculate the Gibbs energy of a two-component mixture
 export function gbinSyst(x: number[], options: number[]): number {
   const [tK, w, aA, aB, xsys, xspin1, xspin2] = options;
   const x1 = x[0];
   const x2 = x[1];
 
   if (x1 <= 0.0 || x1 > xspin1 || x2 < xspin2 || x2 >= 1.0) {
-    return 1.0e10; // Large cost for out-of-bounds (Julia version returned 1.0)
+    return 1.0e10; // Large cost for out-of-bounds
   }
-
+  //fractions of components at x1 and x2
   const f1 = (x2 - xsys) / (x2 - x1);
   const f2 = (xsys - x1) / (x2 - x1);
 
@@ -30,6 +29,7 @@ export function gbinSyst(x: number[], options: number[]): number {
   return f1 * Gx1 + f2 * Gx2;
 }
 
+// Calculate the Gibbs mixing energy of a two-component mixture
 export function gbinmix(x: number, options: number[]): number {
   const [tK, w, aA, aB] = options;
   return (
@@ -39,6 +39,7 @@ export function gbinmix(x: number, options: number[]): number {
   );
 }
 
+// Calculate the second derivative of the Gibbs energy of a two-component mixture
 export function d2gbinmix(x: number, options: number[]): number {
   const [tK, w, aA, aB] = options;
   return (
@@ -47,6 +48,7 @@ export function d2gbinmix(x: number, options: number[]): number {
   );
 }
 
+// zbrak, amotry amoeba and amoebaGbin are from Numerical Recipes, they are used in the Nelder-Mead algorithm
 export function zbrak(
   x1: number,
   x2: number,
@@ -279,11 +281,13 @@ const cs_co2: number[][] = [
 
 const r_co2 = 8.314462; // Gas constant (J/(mol·K))
 
+// volume of CO2
 export function volume_co2(conditions: number[]): number {
   const rho = co2_density(conditions);
   return 1.0 / (10.0 * rho); // rho is in mol/cm³
 }
 
+// cost function for density
 function dens_co2_obj(rho: number[], options: number[]): number {
   const pbar = options[0]; // Pressure in bar
   const tk = options[1]; // Temperature in K
@@ -357,6 +361,7 @@ export function co2_density(conditions: number[]): number {
   return p[0][0];
 }
 
+// CO2 fugacity
 export function fug_co2(conditions: number[]): number {
   const rho_val = co2_density(conditions);
 
@@ -399,6 +404,7 @@ export function fug_co2(conditions: number[]): number {
 }
 
 // ============================ watereos ============================
+// from IAPWS
 
 const w_tc = 647.096; // Critical temperature (K)
 const w_rhoc = 322.0; // Critical density (kg/m³)
@@ -582,8 +588,10 @@ export function waterdensity(conditions: number[]): number {
   return pp[0][0];
 }
 
-// ============================ evalw ============================
+// ============================ Non-ideal interaction parameters ============================
+// this is the heart of the activity model
 
+// CO2-NaCl
 export function wco2nacl(pkb: number, tk: number): [number, number] {
   const r = 8.314462e-3;
   const done = 50.46293666528664;
@@ -621,6 +629,7 @@ export function wco2nacl(pkb: number, tk: number): [number, number] {
   return [w, var_wco2nacl];
 }
 
+// H2O-CO2
 export function wh2oco2(pkb: number, tk: number): [number, number, number] {
   const m_co2 = 44.009;
   const r = 8.314462e-3;
@@ -685,6 +694,7 @@ export function wh2oco2(pkb: number, tk: number): [number, number, number] {
   return [w, a_h2o, a_co2];
 }
 
+// H2O-NaCl
 export function wh2onacl(
   pkb: number,
   tk: number
@@ -798,6 +808,7 @@ export function wh2onacl(
   ];
 }
 
+// uncertainty over H2O-CO2 interaction parameters
 export function sigma(conditions: number[]): [number, number] {
   const pkb = conditions[0];
   const tk = conditions[1];
@@ -941,6 +952,7 @@ export function sigma(conditions: number[]): [number, number] {
   return [var_alpha, var_w];
 }
 
+// calculate composition of phases in the H2O-CO2 mixture
 export function phasediag_h2o_co2(tk: number, w: number, aA: number, aB: number): number[] {
   const conditions = [tk, w, aA, aB];
   const eps = 1.0e-12;
@@ -974,7 +986,7 @@ export function phasediag_h2o_co2(tk: number, w: number, aA: number, aB: number)
   return compo_wg;
 }
 
-// ============================ thermo ============================
+// ============================ thermodynamic functions ============================
 
 const R_THERMO = 8.314462e-3;
 const avo = 6.02214e23;
@@ -991,15 +1003,18 @@ export function t_volume(pkb: number, tk: number, x_co2: number): number {
   return (1.0 - x_co2) * v_h2o + x_co2 * v_co2 + vxs;
 }
 
+// excess volume
 function vex(pkb: number, tk: number, x_co2: number): number {
   return (gex(pkb + 0.001, tk, x_co2) - gex(pkb, tk, x_co2)) / 0.001;
 }
 
+// excess Gibbs energy
 function gex(pkb: number, tk: number, x_co2: number): number {
   const [w_ab, a_a, a_b] = wh2oco2(pkb, tk);
   return (2.0 * a_a * a_b * w_ab * x_co2 * (1.0 - x_co2)) / ((a_a + a_b) * (a_a * (1.0 - x_co2) + a_b * x_co2));
 }
 
+// for dielectric constant
 function awgf(pkb: number, tk: number, x_co2: number): number {
   const vol = t_volume(pkb, tk, x_co2);
   return 1.0 + (((1.0 - x_co2) * 1.8015 + x_co2 * 4.401) / vol) *
@@ -1011,6 +1026,7 @@ function awgf(pkb: number, tk: number, x_co2: number): number {
       Math.exp(-1246.311 / tk + 263307.7 / tk ** 2 - 69.28953 * pkb / tk - 20444.73 * pkb / tk ** 2));
 }
 
+// dielectric constant
 function dielectric_mix(pkb: number, tk: number, x_co2: number): number {
   const vol = t_volume(pkb, tk, x_co2);
   const g = awgf(pkb, tk, x_co2);
@@ -1018,24 +1034,27 @@ function dielectric_mix(pkb: number, tk: number, x_co2: number): number {
   return (b + Math.sqrt(8.0 + b ** 2)) / 4.0;
 }
 
+// for Debye-Huckel expression in dilute species
 function axfunction(pkb: number, tk: number, x_co2: number): number {
   const e = dielectric_mix(pkb, tk, x_co2);
   const v = 1e-5 * t_volume(pkb, tk, x_co2);
   return (Math.sqrt(8 * Math.PI * avo) * kelsq ** 1.5) / (4.606 * bolts ** 1.5 * Math.sqrt(v) * e ** 1.5 * tk ** 1.5);
 }
-
+// for Debye-Huckel expression in dilute species
 function bxfunction(pkb: number, tk: number, x_co2: number): number {
   const e = dielectric_mix(pkb, tk, x_co2);
   const v = 1e-5 * t_volume(pkb, tk, x_co2);
   return (Math.sqrt(8 * Math.PI * avo * kelsq)) / (Math.sqrt(bolts * v * e * tk) * 1e10);
 }
 
+// Debye-Huckel expression for dilute species
 export function debyehuckelsolute(pkb: number, tk: number, x_co2: number, ionic: number, za: number, zc: number): number {
   const ax = axfunction(pkb, tk, x_co2);
   const bx = bxfunction(pkb, tk, x_co2);
   return (-za * zc * ax * Math.sqrt(ionic)) / (1.0 + 4.5 * bx * Math.sqrt(ionic));
 }
 
+// Debye-Huckel expression for solvent
 export function debyehuckelsolvent(pkb: number, tk: number, x_co2: number, ionic: number): number {
   const e = dielectric_mix(pkb, tk, x_co2);
   const v = 1e-5 * t_volume(pkb, tk, x_co2);
@@ -1047,6 +1066,7 @@ export function debyehuckelsolvent(pkb: number, tk: number, x_co2: number, ionic
   return (v * kappa ** 3 * sigma) / (8 * Math.PI * avo);
 }
 
+// non-ideality function for ASF formalism
 export function rtln_gam_asf(prop: number[], Ws: number[][], alphas: number[], l: number): number {
   // l is 0-based here (Julia used 1-based)
   if (prop[l] === 0) return 0.0;
@@ -1068,6 +1088,7 @@ export function rtln_gam_asf(prop: number[], Ws: number[][], alphas: number[], l
   return tempact;
 }
 
+// Holland and Powell (1998) function for chemical potential
 export function calc_mu_hp98(pkb: number, tk: number, properties: number[]): number {
   const af = 20.0;
   const dkdt = -0.00015;
@@ -1124,6 +1145,7 @@ export function calc_mu_hp98(pkb: number, tk: number, properties: number[]): num
   );
 }
 
+// Evans and Powell (2006) function for chemical potential of dilute species -- mind the formalism!
 export function aqgibbs(pkb: number, tk: number, properties: number[], w: number, alpha_aq: number): number {
 //  const af = 20.0;
   const dalphadT = 9.62656;
@@ -1161,75 +1183,7 @@ export function aqgibbs(pkb: number, tk: number, properties: number[], w: number
   );
 }
 
-export function calc_mu_hp2011(pkb: number, tk: number, properties: number[]): number {
-  const T0 = 298.15;
-
-  const enthalpy = properties[0];
-  const entropy = properties[1] / 1000.0;
-  const volume = properties[2];
-  const cpa = properties[3];
-  const cpb = properties[4] * 1e-5;
-  const cpc = properties[5];
-  const cpd = properties[6];
-  const alpha = properties[7] * 1e-5;
-  const kappa_zero = properties[8];
-  const kappa_prime_zero = properties[9];
-  const kappa_double_prime_zero = properties[10];
-//  const natoms = properties[11];
-  const phi_einstein = properties[12];
-  const landau_t = properties[13];
-  const smax = properties[14] / 1000.0;
-  const vmax = properties[15];
-
-  const add = vmax === 0 ? 0.0 : (pkb * vmax) / smax;
-  const tc = landau_t + add;
-
-  const q20 = smax === 0 ? 0.0 : Math.sqrt(1 - T0 / landau_t);
-  const q2 = tk > tc ? 0.0 : Math.sqrt(1 - tk / tc);
-
-  const hp20 = smax * q20 * landau_t * (1.0 - q20 ** 2 / 3.0);
-  const g_land = smax * q2 * (tk - tc + (tc * q2 ** 2) / 3.0);
-
-  const u = phi_einstein / tk;
-  const u0 = phi_einstein / T0;
-  const psi0 = (u0 ** 2 * Math.exp(u0)) / (Math.exp(u0) - 1) ** 2;
-
-  let P_contrib = 0.0;
-  let P_contrib_fug = 0.0;
-  if (volume === 0) {
-    if (enthalpy === -241.81) {
-      P_contrib_fug = R_THERMO * tk * fugwater([pkb, tk]);
-    } else if (enthalpy === -393.51) {
-      P_contrib_fug = R_THERMO * tk * fug_co2([pkb, tk]);
-    }
-  } else {
-    const a = (1 + kappa_prime_zero) / (1 + kappa_prime_zero + 1 + kappa_zero * kappa_double_prime_zero);
-    const b = kappa_prime_zero / kappa_zero - kappa_double_prime_zero / (1 + kappa_prime_zero);
-    const c = (1 + kappa_prime_zero + 1 + kappa_zero * kappa_double_prime_zero) /
-      (kappa_prime_zero ** 2 + kappa_prime_zero - kappa_zero * kappa_double_prime_zero);
-
-    const P_thermal = alpha * kappa_zero * (phi_einstein / psi0) * (1 / (Math.exp(u) - 1) - 1 / (Math.exp(u0) - 1));
-
-    if (enthalpy === -295.01) {
-      P_contrib_fug = R_THERMO * tk * fugwater([pkb, tk]);
-      P_contrib = 0.0;
-    } else {
-      P_contrib =
-        pkb * (volume + vmax * q20) *
-        (1 - a + (a * ((1 - b * P_thermal) ** (1 - c) - (1 + b * (pkb - P_thermal)) ** (1 - c))) / (b * (c - 1) * pkb));
-    }
-  }
-
-  const heat_cap_contrib =
-    cpa * (tk - T0) + (cpb * (tk ** 2 - T0 ** 2)) / 2 - cpc * (1.0 / tk - 1.0 / T0) +
-    2 * cpd * (Math.sqrt(tk) - Math.sqrt(T0)) -
-    tk * (entropy + smax * q20 + 2.0 * cpa * (Math.log(Math.sqrt(tk)) - Math.log(Math.sqrt(T0))) +
-      cpb * (tk - T0) - (cpc / 2.0) * (tk ** (-2) - T0 ** (-2)) - 2.0 * cpd * (tk ** (-0.5) - T0 ** (-0.5)));
-
-  return enthalpy + hp20 + g_land + P_contrib + heat_cap_contrib + P_contrib_fug;
-}
-
-// ============================ visco ============================
+// ============================ viscosity functions ============================
 
 const v_Pi = Math.PI;
 const v_eps0 = 1.0 / (4 * v_Pi * 299792458.0 ** 2);
@@ -1348,7 +1302,7 @@ export function visco_co2(pkb: number, tk: number): number {
   return Eta0t + DeltaEtaRhot;
 }
 
-// ============================ solub ============================
+// ============================ solubility of CO2 in NaCl-rich fluid ============================
 
 export function solub_co2_brine(n_co2: number[], options_solub_co2: number[]): number {
   if (n_co2[0] <= 0.0 || n_co2[0] > 50.0) {
@@ -1435,6 +1389,7 @@ export function solub_co2_brine(n_co2: number[], options_solub_co2: number[]): n
   }
 }
 
+// NaCl speciation
 export function spec_nacl(x_nap_dim: number[], options_spec_nacl: number[]): number {
   const x_nap = x_nap_dim[0];
 
@@ -1490,6 +1445,9 @@ export function spec_nacl(x_nap_dim: number[], options_spec_nacl: number[]): num
 }
 
 // ============================ FluidMin.runFluid ============================
+// caller: 1/ checking user input
+//         2/ carrying error propagation using 100 runs within uncertainties of activity model for each calculation point
+//         3/ crudely formatting output in a table
 
 export function runFluid(
   var_in: number,
